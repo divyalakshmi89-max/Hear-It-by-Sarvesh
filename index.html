@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hear it - A premium cyber-dark web music player with an advanced beat-reactive audio visualizer, playlist search, drag-and-drop loading, and dynamic neon themes.">
+  <title>Hear it - Premium Music Player & Audio Visualizer</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;650;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Drifting Ambient Background Glow Orbs -->
+  <div class="glow-orb glow-orb-1" id="bg-orb-1"></div>
+  <div class="glow-orb glow-orb-2" id="bg-orb-2"></div>
+  
+  <div class="app-container">
+    <!-- Main Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 18V5L21 3V16M9 18C9 19.6569 7.65685 21 6 21C4.34315 21 3 19.6569 3 18C3 16.3431 4.34315 15 6 15C7.65685 15 9 16.3431 9 18ZM21 16C21 17.6569 19.6569 19 18 19C16.3431 19 15 17.6569 15 16C15 14.3431 16.3431 13 18 13C19.6569 13 21 14.3431 21 16Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="logo-text">Hear <span class="accent-text">it</span></span>
+      </div>
+      
+      <div class="search-bar-container">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="search-input" placeholder="Search track, artist, category..." autocomplete="off">
+      </div>
+      
+      <div class="stats-area">
+        <div class="stat-badge">
+          <span class="stat-label">Tracks</span>
+          <span id="stat-total-count" class="stat-value">61</span>
+        </div>
+        <div class="stat-badge">
+          <span class="stat-label">Liked</span>
+          <span id="stat-fav-count" class="stat-value">0</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Player Panel (Left Column) -->
+      <section class="player-panel glass-card" id="player-card">
+        <!-- Visualizer Canvas behind player components -->
+        <canvas id="visualizer-canvas"></canvas>
+        
+        <div class="player-inner">
+          <!-- CD Vinyl Art -->
+          <div class="disc-container">
+            <div class="vinyl-record" id="vinyl-record">
+              <div class="vinyl-grooves"></div>
+              <div class="vinyl-center-label" id="vinyl-label">
+                <div class="vinyl-label-art" id="vinyl-art"></div>
+                <div class="vinyl-spindle"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Track Details -->
+          <div class="track-details">
+            <h1 id="player-track-title" class="track-title">Select a Track</h1>
+            <p id="player-track-artist" class="track-artist">Artist Info</p>
+            <span id="player-track-category" class="category-tag">Vibe</span>
+          </div>
+
+          <!-- Controls Section -->
+          <div class="playback-controls-wrapper">
+            <!-- Scrubber / Progress Bar -->
+            <div class="progress-container" id="progress-container">
+              <span id="time-current" class="time-label">0:00</span>
+              <div class="progress-bar" id="progress-bar">
+                <div class="progress-fill" id="progress-fill">
+                  <div class="progress-knob"></div>
+                </div>
+              </div>
+              <span id="time-duration" class="time-label">0:00</span>
+            </div>
+
+            <!-- Buttons -->
+            <div class="control-buttons">
+              <!-- Shuffle Button -->
+              <button id="btn-shuffle" class="control-btn mini-btn" title="Shuffle Playback">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 3 21 3 21 8"></polyline>
+                  <line x1="4" y1="20" x2="21" y2="3"></line>
+                  <polyline points="21 16 21 21 16 21"></polyline>
+                  <line x1="15" y1="15" x2="21" y2="21"></line>
+                  <line x1="4" y1="4" x2="9" y2="9"></line>
+                </svg>
+              </button>
+
+              <!-- Previous Button -->
+              <button id="btn-prev" class="control-btn" title="Previous Track">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M6 6h2v12H6zm3.5 6L18 6v12z"/>
+                </svg>
+              </button>
+
+              <!-- Play/Pause Button -->
+              <button id="btn-play" class="control-btn play-btn" title="Play">
+                <svg id="play-svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                <svg id="pause-svg" viewBox="0 0 24 24" fill="currentColor" class="hidden">
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                </svg>
+              </button>
+
+              <!-- Next Button -->
+              <button id="btn-next" class="control-btn" title="Next Track">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M6 18V6l8.5 6zm9-12h2v12h-2z"/>
+                </svg>
+              </button>
+
+              <!-- Repeat Button -->
+              <button id="btn-repeat" class="control-btn mini-btn" title="Repeat (Off)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="17 1 21 5 17 9"></polyline>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14M7 23 3 19 7 15"></path>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+                <span id="repeat-badge" class="badge hidden">1</span>
+              </button>
+            </div>
+
+            <!-- Volume and Tools Row -->
+            <div class="bottom-tools-row">
+              <div class="volume-container">
+                <button id="btn-mute" class="volume-btn" title="Mute/Unmute">
+                  <svg id="volume-high-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                  <svg id="volume-muted-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                  </svg>
+                </button>
+                <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="0.75" class="volume-slider">
+              </div>
+
+              <div class="player-modes">
+                <button id="btn-visualizer-type" class="tool-btn" title="Toggle Visualizer Mode">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20v-8M5 20v-4M19 20v-6M9 20v-10M16 20V4"></path>
+                  </svg>
+                </button>
+                <button id="btn-like-active" class="tool-btn" title="Add to Favorites">
+                  <svg id="heart-empty-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                  <svg id="heart-filled-svg" viewBox="0 0 24 24" fill="currentColor" class="hidden text-pink">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sidebar Panel (Right Column) -->
+      <section class="sidebar-panel glass-card">
+        <!-- Navigation Tabs -->
+        <nav class="sidebar-tabs">
+          <button id="tab-all" class="tab-btn active">All Songs</button>
+          <button id="tab-fav" class="tab-btn">Favorites</button>
+          <button id="tab-recent" class="tab-btn">Recent</button>
+        </nav>
+
+        <!-- Categories & Filter Pills -->
+        <div class="category-pills" id="category-pills">
+          <button class="pill active" data-category="all">All vibes</button>
+          <button class="pill" data-category="Mass">Mass</button>
+          <button class="pill" data-category="Melody">Melody</button>
+          <button class="pill" data-category="BGM">BGM</button>
+        </div>
+
+        <!-- Scrollable Tracklist -->
+        <div class="tracklist-container">
+          <ul id="tracklist" class="tracklist">
+            <!-- Dynamic items rendered by app.js -->
+          </ul>
+        </div>
+
+        <!-- Custom Upload Drag & Drop Area -->
+        <div class="upload-dropzone" id="upload-zone">
+          <div class="upload-inner">
+            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+            </svg>
+            <p class="upload-text">Drag & Drop or <span class="browse-link">Browse MP3</span></p>
+            <span class="upload-subtext">Add custom files to visualizer</span>
+            <input type="file" id="file-uploader" accept="audio/*" multiple class="hidden-input">
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- App Footer / Metadata -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span class="indicator-dot online" id="status-indicator"></span>
+        <span id="status-message">Streaming online via Cloudinary (visualizer active)</span>
+      </div>
+      <div class="footer-right">
+        <span>Press <kbd>Space</kbd> to Pause | <kbd>M</kbd> to Mute | Drag music files anywhere</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Audio Element (Controlled by app.js) -->
+  <audio id="main-audio" crossorigin="anonymous"></audio>
+
+  <!-- JS Scripts -->
+  <script src="songs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
